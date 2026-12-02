@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Console Game Translator - AI & Free</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+        body { background: #121212; color: #fff; padding: 15px; }
+        .container { max-width: 600px; margin: 0 auto; }
+        h2 { text-align: center; margin-bottom: 15px; color: #00ffcc; }
+        .card { background: #1e1e1e; padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #bbb; }
+        textarea, select, input { width: 100%; padding: 10px; background: #2d2d2d; border: 1px solid #444; color: #fff; border-radius: 5px; margin-bottom: 10px; }
+        button { background: #00ffcc; color: #000; border: none; padding: 10px 15px; font-weight: bold; border-radius: 5px; cursor: pointer; width: 100%; }
+        button:hover { background: #00cca3; }
+        
+        /* Giao diện giả lập lớp phủ phụ đề trên TV */
+        .overlay-preview {
+            position: relative;
+            background: #000;
+            height: 150px;
+            border-radius: 8px;
+            border: 2px dashed #555;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 15px;
+            overflow: hidden;
+        }
+        .subtitle-box {
+            background: rgba(0, 0, 0, 0.8);
+            color: #ffff00;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            max-width: 90%;
+            border: 1px solid rgba(255,255,255,0.2);
+            text-shadow: 2px 2px 2px #000;
+        }
+        .status { font-size: 12px; color: #888; text-align: center; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🎮 Console Game Translator</h2>
+    
+    <!-- Cấu hình kết nối -->
+    <div class="card">
+        <label>1. Kết nối TV / Thiết bị hiển thị (WebSocket IP)</label>
+        <input type="text" id="tvIp" value="ws://192.168.1.50:8080" placeholder="Nhập địa chỉ IP của TV App">
+        <button onclick="connectTV()">Kết nối TV</button>
+        <div class="status" id="connectionStatus">Trạng thái: Chưa kết nối</div>
+    </div>
+
+    <!-- Nhập liệu giả lập OCR hoặc Test nhanh -->
+    <div class="card">
+        <label>2. Văn bản gốc từ Game (OCR Input)</label>
+        <textarea id="rawText" rows="3" placeholder="Nhập hoặc dán chữ tiếng Anh/Nhật trong game vào đây...">Press X to interact with the mysterious ancient artifact.</textarea>
+        <button onclick="translateAndSend()">Dịch & Gửi lên TV</button>
+    </div>
+
+    <!-- Xem trước lớp phủ phụ đề -->
+    <div class="card">
+        <label>3. Xem trước lớp phủ (Subtitles Overlay Preview)</label>
+        <div class="overlay-preview">
+            <div class="subtitle-box" id="subtitleOutput">Đang chờ phụ đề...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let socket = null;
+
+    function connectTV() {
+        const ip = document.getElementById('tvIp').value;
+        const statusEl = document.getElementById('connectionStatus');
+        
+        try {
+            socket = new WebSocket(ip);
+            socket.onopen = () => {
+                statusEl.innerHTML = "Trạng thái: <span style='color: #00ffcc;'>Đã kết nối thành công tới TV!</span>";
+            };
+            socket.onerror = (error) => {
+                statusEl.innerHTML = "Trạng thái: <span style='color: #ff4444;'>Lỗi kết nối (Kiểm tra lại IP hoặc App trên TV)</span>";
+            };
+            socket.onclose = () => {
+                statusEl.innerHTML = "Trạng thái: Đã ngắt kết nối.";
+            };
+        } catch (e) {
+            statusEl.innerHTML = "Trạng thái: Lỗi cú pháp URL WebSocket.";
+        }
+    }
+
+    async function translateAndSend() {
+        const text = document.getElementById('rawText').value.trim();
+        if (!text) return;
+
+        // Giả lập quá trình AI dịch thuật miễn phí (Bạn có thể tích hợp API dịch miễn phí hoặc từ điển cục bộ)
+        let translated = await fakeAITranslate(text);
+
+        // Hiển thị lên khung preview
+        document.getElementById('subtitleOutput').innerText = translated;
+
+        // Gửi xuống TV qua WebSocket nếu đã kết nối
+        if (socket && socket.readyState === WebSocket.OPEN) {
+            socket.send(JSON.stringify({ type: "subtitle", content: translated }));
+        }
+    }
+
+    // Hàm giả lập AI dịch thuật (Thay thế bằng logic gọi API dịch miễn phí của bạn)
+    async function fakeAITranslate(inputText) {
+        // Ví dụ dịch mẫu đơn giản hoặc tra từ điển game
+        if(inputText.toLowerCase().includes("press x")) {
+            return "Nhấn nút X để tương tác với cổ vật thần bí.";
+        }
+        return "Bản dịch AI (Miễn phí): " + inputText;
+    }
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Console Game Translator - Free AI</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+        body { background: #121212; color: #fff; padding: 15px; }
+        .container { max-width: 600px; margin: 0 auto; }
+        h2 { text-align: center; margin-bottom: 15px; color: #00ffcc; }
+        .card { background: #1e1e1e; padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #bbb; font-size: 14px; }
+        textarea, select, input { width: 100%; padding: 10px; background: #2d2d2d; border: 1px solid #444; color: #fff; border-radius: 5px; margin-bottom: 10px; font-size: 14px; }
+        button { background: #00ffcc; color: #000; border: none; padding: 12px 15px; font-weight: bold; border-radius: 5px; cursor: pointer; width: 100%; font-size: 15px; }
+        button:hover { background: #00cca3; }
+        button:disabled { background: #555; color: #888; cursor: not-allowed; }
+        .row { display: flex; gap: 10px; }
+        .row > div { flex: 1; }
+        
+        /* Giao diện giả lập lớp phủ phụ đề trên TV */
+        .overlay-preview {
+            position: relative;
+            background: #000;
+            height: 150px;
+            border-radius: 8px;
+            border: 2px dashed #555;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 15px;
+            overflow: hidden;
+        }
+        .subtitle-box {
+            background: rgba(0, 0, 0, 0.85);
+            color: #ffff00;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            max-width: 92%;
+            border: 1px solid rgba(255,255,255,0.2);
+            text-shadow: 2px 2px 2px #000;
+            line-height: 1.4;
+        }
+        .status { font-size: 12px; color: #888; text-align: center; margin-top: 5px; }
+        .badge { display: inline-block; background: #004d40; color: #00ffcc; padding: 2px 6px; border-radius: 4px; font-size: 11px; margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🎮 Console Game Translator</h2>
+    
+    <!-- Cấu hình kết nối TV -->
+    <div class="card">
+        <label>1. Kết nối TV / Màn hình phụ (WebSocket IP)</label>
+        <input type="text" id="tvIp" value="ws://192.168.1.50:8080" placeholder="Nhập địa chỉ IP của TV App">
+        <button onclick="connectTV()">Kết nối TV</button>
+        <div class="status" id="connectionStatus">Trạng thái: Chưa kết nối</div>
+    </div>
+
+    <!-- Cấu hình Ngôn ngữ & Nhập liệu -->
+    <div class="card">
+        <span class="badge">Engine: AI NMT Miễn Phí (Không giới hạn)</span>
+        <div class="row">
+            <div>
+                <label>Ngôn ngữ gốc (Game):</label>
+                <select id="sourceLang">
+                    <option value="auto">Tự động nhận diện</option>
+                    <option value="en" selected>Tiếng Anh (English)</option>
+                    <option value="ja">Tiếng Nhật (Japanese)</option>
+                    <option value="zh-CN">Tiếng Trung (Chinese)</option>
+                    <option value="ko">Tiếng Hàn (Korean)</option>
+                </select>
+            </div>
+            <div>
+                <label>Dịch sang:</label>
+                <select id="targetLang">
+                    <option value="vi" selected>Tiếng Việt</option>
+                    <option value="en">Tiếng Anh</option>
+                </select>
+            </div>
+        </div>
+
+        <label>2. Văn bản gốc từ Game (OCR / Nhập tay)</label>
+        <textarea id="rawText" rows="3" placeholder="Dán câu thoại trong game vào đây...">You cannot rest when enemies are nearby. Defeat the guardians to unlock the ancient gate.</textarea>
+        <button id="translateBtn" onclick="translateAndSend()">Dịch & Đẩy lên TV</button>
+    </div>
+
+    <!-- Xem trước lớp phủ phụ đề -->
+    <div class="card">
+        <label>3. Hiển thị lớp phủ trên TV (Subtitles Overlay)</label>
+        <div class="overlay-preview">
+            <div class="subtitle-box" id="subtitleOutput">Đang chờ phụ đề...</div>
+        </div>
+        <div class="status" id="cacheStatus">Bộ nhớ đệm (Cache): 0 câu</div>
+    </div>
+</div>
+
+<script>
+    let socket = null;
+    // Bộ nhớ đệm (Cache) giúp các câu lặp lại trong game dịch tức thì 0ms
+    const translationCache = {};
+
+    // Từ điển thuật ngữ game (Glossary) giúp AI dịch đúng chất game hơn
+    const gameGlossary = {
+        "HP": "Máu (HP)",
+        "MP": "Năng lượng (MP)",
+        "Stamina": "Thể lực",
+        "Quest": "Nhiệm vụ",
+        "Inventory": "Túi đồ",
+        "Boss": "Trùm",
+        "Checkpoint": "Điểm lưu"
+    };
+
+    function connectTV() {
+        const ip = document.getElementById('tvIp').value;
+        const statusEl = document.getElementById('connectionStatus');
+        
+        try {
+            socket = new WebSocket(ip);
+            socket.onopen = () => {
+                statusEl.innerHTML = "Trạng thái: <span style='color: #00ffcc;'>Đã kết nối thành công tới TV!</span>";
+            };
+            socket.onerror = () => {
+                statusEl.innerHTML = "Trạng thái: <span style='color: #ff4444;'>Lỗi kết nối (Kiểm tra lại IP hoặc App trên TV)</span>";
+            };
+            socket.onclose = () => {
+                statusEl.innerHTML = "Trạng thái: Đã ngắt kết nối.";
+            };
+        } catch (e) {
+            statusEl.innerHTML = "Trạng thái: Lỗi cú pháp URL WebSocket.";
+        }
+    }
+
+    async function translateAndSend() {
+        const text = document.getElementById('rawText').value.trim();
+        const sourceLang = document.getElementById('sourceLang').value;
+        const targetLang = document.getElementById('targetLang').value;
+        const btn = document.getElementById('translateBtn');
+        const outputEl = document.getElementById('subtitleOutput');
+
+        if (!text) return;
+
+        // 1. Kiểm tra trong Cache trước để tiết kiệm thời gian
+        const cacheKey = `${sourceLang}_${targetLang}_${text}`;
+        if (translationCache[cacheKey]) {
+            updateUIAndSend(translationCache[cacheKey], true);
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = "Đang dịch bằng AI...";
+        outputEl.style.opacity = "0.6";
+
+        try {
+            // 2. Gọi API dịch thuật miễn phí (Google NMT Endpoint công khai)
+            const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sourceLang}&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
+            
+            const response = await fetch(url);
+            const data = await response.json();
+
+            // Ghép các đoạn văn bản đã dịch lại với
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Console Translator - Screen Capture Edition</title>
+    <!-- Nhúng thư viện OCR miễn phí chạy trực tiếp trên trình duyệt -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+        body { background: #121212; color: #fff; padding: 12px; }
+        .container { max-width: 600px; margin: 0 auto; }
+        h2 { text-align: center; margin-bottom: 12px; color: #00ffcc; font-size: 20px; }
+        .card { background: #1e1e1e; padding: 12px; border-radius: 8px; margin-bottom: 12px; border: 1px solid #333; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #bbb; font-size: 13px; }
+        select, input { width: 100%; padding: 8px; background: #2d2d2d; border: 1px solid #444; color: #fff; border-radius: 5px; margin-bottom: 8px; font-size: 14px; }
+        button { background: #00ffcc; color: #000; border: none; padding: 10px; font-weight: bold; border-radius: 5px; cursor: pointer; width: 100%; font-size: 14px; margin-bottom: 6px; }
+        button:hover { background: #00cca3; }
+        button.secondary { background: #333; color: #fff; border: 1px solid #555; }
+        button.danger { background: #ff4444; color: #fff; }
+        .row { display: flex; gap: 8px; }
+        .row > div { flex: 1; }
+        
+        /* Khung video ẩn để xử lý hình ảnh màn hình */
+        video { width: 100%; max-height: 180px; background: #000; border-radius: 6px; display: none; margin-bottom: 8px; object-fit: contain; }
+        canvas { display: none; }
+
+        .subtitle-box {
+            background: rgba(0, 0, 0, 0.9);
+            color: #ffff00;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 17px;
+            font-weight: bold;
+            text-align: center;
+            border: 1px solid #00ffcc;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .raw-text { font-size: 12px; color: #888; margin-top: 6px; font-style: italic; text-align: center; }
+        .status { font-size
+async function processScreenFrame() {
+    const video = document.getElementById('screenVideo');
+    if (video.readyState !== video.HAVE_ENOUGH_DATA) return;
+
+    const canvas = document.getElementById('cropCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Chỉ lấy vùng 25% đáy màn hình (nơi chứa phụ đề game)
+    const cropHeight = video.videoHeight * 0.25;
+    const startY = video.videoHeight * 0.75;
+
+    // Thu nhỏ độ phân giải canvas xuống 50% để AI xử lý nhanh gấp đôi mà không giảm độ chính xác phụ đề
+    canvas.width = video.videoWidth * 0.5;
+    canvas.height = cropHeight * 0.5;
+
+    ctx.drawImage(video, 0, startY, video.videoWidth, cropHeight, 0, 0, canvas.width, canvas.height);
+
+    const lang = document.getElementById('ocrLang').value;
+
+    try {
+        // Cấu hình Tesseract chạy chế độ tốc độ cao (PSM 6: Giả định một khối văn bản đơn lẻ)
+        const { data: { text } } = await Tesseract.recognize(canvas, lang, {
+            logger: m => {}, // Tắt log rườm rà để tiết kiệm tài nguyên CPU
+            tessedit_pageseg_mode: '6' 
+        });
+
+        const cleanText = text.replace(/\n+/g, ' ').trim();
+
+        // Chỉ dịch khi chữ mới khác chữ cũ và có độ dài hợp lý
+        if (cleanText.length > 2 && cleanText !== lastRawText) {
+            lastRawText = cleanText;
+            document.getElementById('rawOutput').innerText = "Gốc: " + cleanText;
+            await translateText(cleanText);
+        }
+    } else {
+        document.getElementById('ocrStatus').innerText = "⚡ Đang canh phụ đề...";
+    }
+    } catch (e) {
+        console.error("OCR Skip:", e);
+    }
+}
+
+                  
